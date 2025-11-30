@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jijai Cafe | The Rooftop Sanctuary</title>
+    
+    <!-- Tailwind CSS (CDN for Demo) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Outfit:wght@300;400;600&family=Yellowtail&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons (CDN) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Tailwind Config for Custom Colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        void: '#050505',
+                        neon: {
+                            purple: '#D946EF',
+                            amber: '#FBBF24',
+                            blue: '#06b6d4'
+                        },
+                        glass: 'rgba(255, 255, 255, 0.05)',
+                    },
+                    fontFamily: {
+                        headline: ['Italiana', 'serif'],
+                        script: ['Yellowtail', 'cursive'],
+                        body: ['Outfit', 'sans-serif'],
+                    },
+                    backgroundImage: {
+                        'noise': "url('https://grainy-gradients.vercel.app/noise.svg')",
+                    },
+                    animation: {
+                        'breathe': 'breathe 4s ease-in-out infinite',
+                        'equalizer': 'equalizer 1s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        breathe: {
+                            '0%, 100%': { opacity: '0.7' },
+                            '50%': { opacity: '1' },
+                        },
+                        equalizer: {
+                            '0%, 100%': { height: '10%' },
+                            '50%': { height: '100%' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Utilities */
+        body {
+            background-color: #050505;
+            color: #FBFBFB;
+            overflow-x: hidden;
+        }
+
+        /* --- THE "WINTER PROTOCOL" SNOW ENGINE --- */
+        #snow-container {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            pointer-events: none;
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity 1.5s ease;
+        }
+        #snow-container.active {
+            opacity: 1;
+        }
+
+        .snowflake {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            pointer-events: none;
+            will-change: transform;
+            /* Soft glow for realism */
+            box-shadow: 0 0 2px rgba(255,255,255,0.8);
+        }
+
+        /* Falling Animation */
+        @keyframes fall {
+            0% { transform: translateY(-10vh); }
+            100% { transform: translateY(110vh); }
+        }
+
+        /* Swaying Animation (Air Drag) */
+        @keyframes sway {
+            0%, 100% { margin-left: 0; }
+            50% { margin-left: 25px; } /* Sway distance */
+        }
+
+        /* --- UPDATED: WINTER GLOW (THE ORGANIC AURORA) --- */
+        #winter-glow {
+            position: fixed;
+            inset: 0;
+            z-index: 39; /* Just below snow */
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 2s ease;
+        }
+        
+        #winter-glow.active {
+            opacity: 1;
+        }
+
+        /* The Left & Right Flowing Beams */
+        #winter-glow::before,
+        #winter-glow::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 40px; /* Base width */
+            /* Soft vertical gradient beam */
+            background: linear-gradient(180deg, 
+                rgba(6, 182, 212, 0) 0%, 
+                rgba(6, 182, 212, 0.6) 20%, 
+                rgba(6, 182, 212, 0) 40%, 
+                rgba(6, 182, 212, 0.8) 60%, 
+                rgba(6, 182, 212, 0) 100%
+            );
+            background-size: 100% 200%; /* Larger than screen to allow scrolling effect */
+            filter: blur(20px); /* Soften edges into a glow */
+            opacity: 0;
+            transition: opacity 2s ease;
+        }
+
+        /* LEFT SIDE BEAM */
+        #winter-glow::before {
+            left: 0;
+            transform-origin: left center; /* Grow from left edge */
+        }
+        
+        /* RIGHT SIDE BEAM */
+        #winter-glow::after {
+            right: 0;
+            transform-origin: right center; /* Grow from right edge */
+        }
+
+        #winter-glow.active::before {
+            opacity: 1;
+            /* Left: Faster flow, deeper pulse */
+            animation: flow-beam 15s linear infinite, wave-pulse-left 7s ease-in-out infinite alternate;
+        }
+
+        #winter-glow.active::after {
+            opacity: 1;
+            /* Right: Slower flow, gentler pulse (Out of Sync) */
+            animation: flow-beam 20s linear infinite reverse, wave-pulse-right 9s ease-in-out infinite alternate;
+        }
+
+        /* Moves the gradient pattern down (or up) to simulate flow */
+        @keyframes flow-beam {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 0% 200%; }
+        }
+
+        /* Simulates the "Curvy Wave" by expanding/contracting width organically */
+        @keyframes wave-pulse-left {
+            0% { transform: scaleX(0.8); opacity: 0.5; }
+            50% { transform: scaleX(1.5); opacity: 0.8; }
+            100% { transform: scaleX(0.6); opacity: 0.4; }
+        }
+
+        @keyframes wave-pulse-right {
+            0% { transform: scaleX(1.2); opacity: 0.6; }
+            50% { transform: scaleX(0.7); opacity: 0.4; }
+            100% { transform: scaleX(1.4); opacity: 0.7; }
+        }
+        /* ----------------------- */
+
+        /* Flashlight Effect */
+        .flashlight-container {
+            position: relative;
+            height: 100vh;
+            width: 100%;
+            overflow: hidden;
+        }
+        .layer-night {
+            background-image: linear-gradient(to bottom, rgba(5,5,5,0.3), #050505), url('https://images.unsplash.com/photo-1519608487953-e999c86e7455?q=80&w=2000&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+        }
+        .layer-day {
+            position: absolute;
+            inset: 0;
+            background-image: url('https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?q=80&w=2000&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            /* The magic mask */
+            -webkit-mask-image: radial-gradient(circle 250px at var(--x, 50%) var(--y, 50%), black 100%, transparent 100%);
+            mask-image: radial-gradient(circle 250px at var(--x, 50%) var(--y, 50%), black 100%, transparent 100%);
+            pointer-events: none; /* Let clicks pass through */
+            opacity: 0; /* Hidden by default until JS loads */
+            transition: opacity 0.5s ease;
+        }
+        
+        /* Glassmorphism */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Marquee Animation */
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-scroll {
+            animation: scroll 40s linear infinite;
+        }
+        
+        /* Polaroid Swing */
+        @keyframes swing {
+            0%, 100% { transform: rotate(-2deg); }
+            50% { transform: rotate(2deg); }
+        }
+        .polaroid {
+            transition: transform 0.3s ease;
+        }
+        .polaroid:hover {
+            z-index: 10;
+            transform: scale(1.1) !important;
+            box-shadow: 0 0 20px rgba(217, 70, 239, 0.4);
+        }
+
+        /* Neon Text Glow */
+        .neon-text-purple {
+            text-shadow: 0 0 10px rgba(217, 70, 239, 0.5), 0 0 20px rgba(217, 70, 239, 0.3);
+        }
+
+        /* Hide Scrollbar for Horizontal Scroll */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        /* Equalizer Bars */
+        .bar {
+            width: 4px;
+            background-color: #D946EF;
+            border-radius: 2px;
+        }
+        .bar:nth-child(1) { animation-delay: 0.1s; height: 40%; }
+        .bar:nth-child(2) { animation-delay: 0.3s; height: 70%; }
+        .bar:nth-child(3) { animation-delay: 0.5s; height: 50%; }
+        .bar:nth-child(4) { animation-delay: 0.2s; height: 80%; }
+        .bar:nth-child(5) { animation-delay: 0.4s; height: 30%; }
+    </style>
+</head>
+<body class="antialiased selection:bg-neon-purple selection:text-white">
+
+    <!-- WINTER GLOW LAYER -->
+    <div id="winter-glow"></div>
+
+    <!-- UPDATED Snow Container (Winter Protocol) -->
+    <div id="snow-container"></div>
+
+    <!-- I. GLOBAL UI (THE HUD) -->
+    <nav class="fixed inset-0 z-50 pointer-events-none p-6 md:p-10 flex flex-col justify-between">
+        <!-- Top Row -->
+        <div class="flex justify-between items-start pointer-events-auto">
+            <!-- Top Left: Logo -->
+            <a href="#" class="group">
+                <h1 class="font-script text-4xl md:text-5xl text-white tracking-wide group-hover:text-neon-purple transition-colors duration-300">Jijai</h1>
+                <span class="text-xs tracking-[0.3em] uppercase text-gray-400 font-body group-hover:text-white transition-colors">Rooftop</span>
+            </a>
+
+            <!-- Top Right: Pulse Indicator -->
+            <div class="flex items-center gap-3 bg-void/80 backdrop-blur-md px-4 py-2 rounded-full border border-white/10">
+                <div id="status-dot" class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                <span id="status-text" class="text-xs font-bold tracking-widest text-white">OPEN LATE</span>
+            </div>
+        </div>
+
+        <!-- Bottom Row -->
+        <div class="flex justify-between items-end pointer-events-auto">
+            <!-- Bottom Left: THE WINTER PROTOCOL -->
+            <div class="flex items-center gap-4">
+                <button onclick="toggleSnow()" class="glass-panel w-12 h-12 rounded-full flex items-center justify-center hover:bg-white/10 hover:border-neon-blue/50 transition-all group relative">
+                    <i data-lucide="snowflake" class="text-gray-400 group-hover:text-neon-blue w-6 h-6 transition-colors"></i>
+                    <!-- Ripple Effect Hint -->
+                    <div class="absolute inset-0 rounded-full border border-neon-blue/30 scale-0 group-hover:scale-150 opacity-0 group-hover:opacity-100 transition-all duration-700"></div>
+                </button>
+                <div>
+                    <span id="weather-status" class="block text-gray-400 font-body text-[10px] tracking-widest uppercase transition-all">Clear Skies</span>
+                    <span class="text-[10px] text-white/30 hidden md:block">Let it Snow</span>
+                </div>
+            </div>
+
+            <!-- Bottom Right: Reserve FAB -->
+            <button onclick="openModal('reservation')" class="group relative">
+                <div class="absolute inset-0 bg-neon-purple blur-lg opacity-20 group-hover:opacity-60 transition-opacity rounded-full"></div>
+                <div class="relative w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-2xl transition-transform transform group-hover:scale-110 active:scale-95">
+                    <i data-lucide="calendar" class="text-black w-6 h-6"></i>
+                </div>
+            </button>
+        </div>
+    </nav>
+
+    <!-- II. SCROLL SECTION 1: THE PORTAL (HERO) -->
+    <section id="hero" class="flashlight-container flex items-center justify-center text-center relative">
+        <!-- Night Layer (Base) -->
+        <div class="absolute inset-0 layer-night"></div>
+        
+        <!-- Day Layer (Revealed by Mouse) -->
+        <div id="day-layer" class="layer-day"></div>
+
+        <!-- Hero Content -->
+        <div class="relative z-10 px-6 max-w-4xl mx-auto pointer-events-none select-none">
+            <h2 class="font-script text-neon-purple text-4xl md:text-6xl mb-4 rotate-[-5deg] animate-pulse">Escape the Noise</h2>
+            <h1 class="font-headline text-6xl md:text-9xl text-white leading-none uppercase tracking-tighter mix-blend-overlay">
+                Your Private <br> Skyline
+            </h1>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce">
+            <i data-lucide="chevron-down" class="text-white/50 w-8 h-8"></i>
+        </div>
+    </section>
+
+    <!-- INSERTION 1: THE MANIFESTO -->
+    <section class="bg-void py-24 px-6 flex items-center justify-center relative">
+        <div class="max-w-2xl text-center">
+            <h2 class="text-white font-headline text-4xl md:text-5xl uppercase tracking-widest mb-6">Not Just Another Cafe.</h2>
+            <p class="text-gray-300 font-body font-light text-lg md:text-xl leading-relaxed animate-breathe">
+                The city is loud. We are not. Perched above the Bavdhan chaos, Jijai is your pause button. Whether it’s a 1 AM deadline or a first date, the sky is yours.
+            </p>
+        </div>
+    </section>
+
+    <!-- III. SCROLL SECTION 2: THE SENSORY MENU -->
+    <section class="py-24 px-6 relative bg-void">
+        <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-neon-purple to-transparent opacity-30"></div>
+        
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-end justify-between mb-16">
+                <h3 class="font-headline text-4xl md:text-6xl text-white">The Collection</h3>
+                <span class="font-script text-neon-amber text-2xl hidden md:block">Levitating flavors</span>
+            </div>
+
+            <!-- The Holo-Deck Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 perspective-1000">
+                
+                <!-- Card 1: Fuel -->
+                <div class="tilt-card group relative h-[500px] cursor-pointer" onclick="openModal('fuel')">
+                    <div class="absolute inset-0 bg-neon-purple/20 blur-[100px] opacity-0 group-hover:opacity-40 transition-opacity duration-500"></div>
+                    <div class="glass-panel w-full h-full p-6 relative flex flex-col justify-end overflow-hidden rounded-sm border-t border-white/10 group-hover:border-neon-purple/50 transition-colors">
+                        <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&w=800&auto=format&fit=crop" class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-110 transition-transform duration-700 grayscale group-hover:grayscale-0" alt="Coffee">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                        
+                        <div class="relative z-10 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <span class="text-neon-amber font-body text-xs tracking-widest uppercase">The Fuel</span>
+                            <h4 class="font-headline text-3xl text-white mt-2 group-hover:text-neon-purple transition-colors">Caffeine & Chaos</h4>
+                            <p class="font-body text-gray-400 text-sm mt-2 opacity-0 group-hover:opacity-100 transition-opacity delay-100">Cold brew that hits harder than deadlines.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Chill + MICRO-NARRATIVE: CHEF'S SECRET -->
+                <div class="tilt-card group relative h-[500px] md:mt-16 cursor-pointer" onclick="openModal('chill')">
+                     <div class="absolute inset-0 bg-cyan-500/20 blur-[100px] opacity-0 group-hover:opacity-40 transition-opacity duration-500"></div>
+                    <div class="glass-panel w-full h-full p-6 relative flex flex-col justify-end overflow-hidden rounded-sm border-t border-white/10 group-hover:border-cyan-400/50 transition-colors">
+                        
+                        <!-- CHEF'S SECRET BADGE -->
+                        <div class="absolute top-4 right-4 z-20 animate-bounce">
+                            <span class="bg-black/80 backdrop-blur border border-cyan-400/50 text-cyan-400 text-[10px] uppercase font-bold px-2 py-1 rounded tracking-widest shadow-[0_0_10px_rgba(6,182,212,0.5)]">
+                                Off-Menu
+                            </span>
+                        </div>
+                        
+                        <!-- Secret Description (visible on hover) -->
+                        <div class="absolute top-12 right-4 z-20 w-32 text-right opacity-0 group-hover:opacity-100 transition-opacity duration-500 hidden md:block">
+                            <p class="text-[9px] text-gray-300 font-body leading-tight">Ask for the "Blue Mist". Smoke, blueberries, zero regrets.</p>
+                        </div>
+
+                        <img src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?q=80&w=800&auto=format&fit=crop" class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-110 transition-transform duration-700 grayscale group-hover:grayscale-0" alt="Mocktails">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                        
+                        <div class="relative z-10 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <span class="text-cyan-400 font-body text-xs tracking-widest uppercase">The Chill</span>
+                            <h4 class="font-headline text-3xl text-white mt-2 group-hover:text-cyan-300 transition-colors">Midnight Sips</h4>
+                            <p class="font-body text-gray-400 text-sm mt-2 opacity-0 group-hover:opacity-100 transition-opacity delay-100">Shakes thicker than the plot.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Crunch -->
+                <div class="tilt-card group relative h-[500px] cursor-pointer" onclick="openModal('crunch')">
+                     <div class="absolute inset-0 bg-red-500/20 blur-[100px] opacity-0 group-hover:opacity-40 transition-opacity duration-500"></div>
+                    <div class="glass-panel w-full h-full p-6 relative flex flex-col justify-end overflow-hidden rounded-sm border-t border-white/10 group-hover:border-red-500/50 transition-colors">
+                        <img src="https://images.unsplash.com/photo-1576107232684-1279f390859f?q=80&w=800&auto=format&fit=crop" class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-110 transition-transform duration-700 grayscale group-hover:grayscale-0" alt="Food">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                        
+                        <div class="relative z-10 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <span class="text-red-500 font-body text-xs tracking-widest uppercase">The Crunch</span>
+                            <h4 class="font-headline text-3xl text-white mt-2 group-hover:text-red-400 transition-colors">Munchies</h4>
+                            <p class="font-body text-gray-400 text-sm mt-2 opacity-0 group-hover:opacity-100 transition-opacity delay-100">The Bavdhan staple. Best served rainy.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- MICRO-NARRATIVE: THE WAITING LIST (TEASER) -->
+    <section class="bg-black py-10 px-6 border-y border-white/5 overflow-hidden relative group">
+        <div class="absolute inset-0 bg-neon-purple/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+        <div class="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
+            <div class="text-center md:text-left">
+                <span class="text-neon-purple text-xs font-bold uppercase tracking-widest mb-1 block">Scarcity Alert</span>
+                <h3 class="text-2xl md:text-3xl font-headline text-white">The Corner Table</h3>
+                <p class="text-gray-400 text-sm mt-2 max-w-md">The best seat in the house (the one with the 360° view) is usually taken by 7 PM.</p>
+            </div>
+            <button class="glass-panel px-6 py-3 rounded-sm border border-neon-purple/30 hover:bg-neon-purple hover:text-black transition-all group/btn">
+                <span class="text-xs font-bold uppercase tracking-[0.2em] flex items-center gap-2">
+                    Reserve Spot 88 <i data-lucide="ticket" class="w-4 h-4"></i>
+                </span>
+            </button>
+        </div>
+    </section>
+
+    <!-- INSERTION 2: THE "SIGNATURE DROPS" (UPDATED: 100% WIDTH SCROLL & AMBIENT GLOW) -->
+    <section id="signature-section" class="py-24 px-6 bg-void relative transition-colors duration-1000">
+        <!-- Ambient Glow (Restored) -->
+        <div id="signature-glow" class="absolute inset-0 opacity-40 transition-colors duration-1000 pointer-events-none blur-[100px]"></div>
+
+        <div class="max-w-4xl mx-auto relative z-10">
+            <h3 class="font-script text-3xl text-white/50 mb-10 text-center">The Signature Drops</h3>
+            
+            <!-- Horizontal Scroll Container -->
+            <div id="scroll-container" class="flex overflow-x-auto gap-0 pb-8 no-scrollbar snap-x snap-mandatory">
+                
+                <!-- Item 1: Maggi -->
+                <div class="min-w-full snap-center p-4 flex justify-center drop-item" data-color="bg-neon-amber/20">
+                    <div class="glass-panel w-full max-w-3xl p-8 md:p-12 rounded-lg border-t border-white/10 flex flex-col md:flex-row items-center gap-8 md:gap-12 relative overflow-hidden group">
+                        <img src="https://cbx-prod.b-cdn.net/COLOURBOX50612106.jpg?width=800&height=800&quality=70" class="relative z-10 w-48 h-48 md:w-64 md:h-64 object-cover rounded-full shadow-[0_0_40px_rgba(251,191,36,0.2)] border-2 border-neon-amber/30" alt="Maggi">
+                        <div class="text-center md:text-left flex-1 relative z-10">
+                            <span class="text-neon-amber font-body text-xs tracking-[0.2em] uppercase mb-2 block">Comfort in a Bowl</span>
+                            <h4 class="text-4xl md:text-5xl font-headline text-white mb-4">Midnight Maggi</h4>
+                            <p class="text-gray-400 font-body leading-relaxed max-w-md mx-auto md:mx-0">Double masala, melted cheese, and a view of the rain. The official sponsor of late-night conversations.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Item 2: Coffee -->
+                <div class="min-w-full snap-center p-4 flex justify-center drop-item" data-color="bg-orange-500/20">
+                     <div class="glass-panel w-full max-w-3xl p-8 md:p-12 rounded-lg border-t border-white/10 flex flex-col md:flex-row items-center gap-8 md:gap-12 relative overflow-hidden group">
+                        <img src="https://images.unsplash.com/photo-1541167760496-1628856ab772?q=80&w=600&auto=format&fit=crop" class="relative z-10 w-48 h-48 md:w-64 md:h-64 object-cover rounded-full shadow-[0_0_40px_rgba(180,83,9,0.3)] border-2 border-orange-500/30" alt="Latte">
+                        <div class="text-center md:text-left flex-1 relative z-10">
+                            <span class="text-orange-400 font-body text-xs tracking-[0.2em] uppercase mb-2 block">Brewed for Deep Talks</span>
+                            <h4 class="text-4xl md:text-5xl font-headline text-white mb-4">Hazelnut Sky-Latte</h4>
+                            <p class="text-gray-400 font-body leading-relaxed max-w-md mx-auto md:mx-0">Slow-dripped Arabica with a hint of roasted hazelnut. Best served hot when the air gets cold.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Item 3: Mocktail -->
+                <div class="min-w-full snap-center p-4 flex justify-center drop-item" data-color="bg-neon-blue/20">
+                     <div class="glass-panel w-full max-w-3xl p-8 md:p-12 rounded-lg border-t border-white/10 flex flex-col md:flex-row items-center gap-8 md:gap-12 relative overflow-hidden group">
+                        <img src="https://images.unsplash.com/photo-1556679343-c7306c1976bc?q=80&w=600&auto=format&fit=crop" class="relative z-10 w-48 h-48 md:w-64 md:h-64 object-cover rounded-full shadow-[0_0_40px_rgba(6,182,212,0.3)] border-2 border-neon-blue/30" alt="Mocktail">
+                        <div class="text-center md:text-left flex-1 relative z-10">
+                            <span class="text-neon-blue font-body text-xs tracking-[0.2em] uppercase mb-2 block">Sip the Vibe</span>
+                            <h4 class="text-4xl md:text-5xl font-headline text-white mb-4">Neon Mocktail</h4>
+                            <p class="text-gray-400 font-body leading-relaxed max-w-md mx-auto md:mx-0">Electric blue curaçao with a citrus punch. It looks like the skyline and tastes like the weekend.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            
+            <!-- Scroll Hint -->
+            <div class="text-center mt-4 animate-pulse">
+                <span class="text-white/20 text-xs uppercase tracking-widest"><i data-lucide="arrow-right" class="inline w-3 h-3 mr-1"></i> Swipe for next drop</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- IV. SCROLL SECTION 3: THE VIBE CHECK (MARQUEE) -->
+    <section class="py-24 bg-void overflow-hidden relative">
+        <div class="text-center mb-12">
+            <h2 class="font-script text-white text-3xl">Be the story</h2>
+        </div>
+        
+        <!-- The String Line -->
+        <div class="absolute top-[50%] left-0 w-full h-1 bg-white/10 -rotate-1 z-0"></div>
+
+        <div class="relative w-full overflow-hidden z-10">
+            <div class="flex animate-scroll whitespace-nowrap gap-8 pl-8">
+                <!-- Polaroid 1 -->
+                <div class="polaroid w-64 bg-white p-3 rotate-3 shadow-lg flex-shrink-0">
+                    <img src="https://images.unsplash.com/photo-1517457373958-b7bdd4587205?q=80&w=600" class="w-full h-64 object-cover grayscale hover:grayscale-0 transition-all" alt="Vibe">
+                    <div class="pt-4 font-script text-black text-xl text-center">Friday Night</div>
+                </div>
+                <!-- Polaroid 2 -->
+                <div class="polaroid w-64 bg-white p-3 -rotate-2 shadow-lg flex-shrink-0 mt-8">
+                    <img src="https://images.unsplash.com/photo-1485872299829-c673f5194813?q=80&w=600" class="w-full h-64 object-cover grayscale hover:grayscale-0 transition-all" alt="Vibe">
+                    <div class="pt-4 font-script text-black text-xl text-center">She said yes!</div>
+                </div>
+                <!-- Polaroid 3 -->
+                <div class="polaroid w-64 bg-white p-3 rotate-6 shadow-lg flex-shrink-0">
+                    <img src="https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?q=80&w=600" class="w-full h-64 object-cover grayscale hover:grayscale-0 transition-all" alt="Vibe">
+                    <div class="pt-4 font-script text-black text-xl text-center">Rainy Mood</div>
+                </div>
+                 <!-- Polaroid 4 -->
+                 <div class="polaroid w-64 bg-white p-3 -rotate-3 shadow-lg flex-shrink-0 mt-6">
+                    <img src="https://images.unsplash.com/photo-1543007630-9710e4a00a20?q=80&w=600" class="w-full h-64 object-cover grayscale hover:grayscale-0 transition-all" alt="Vibe">
+                    <div class="pt-4 font-script text-black text-xl text-center">Squad Goals</div>
+                </div>
+                 <!-- Polaroid 5 -->
+                 <div class="polaroid w-64 bg-white p-3 rotate-1 shadow-lg flex-shrink-0">
+                    <img src="https://images.unsplash.com/photo-1525268771113-32d9e9021a97?q=80&w=600" class="w-full h-64 object-cover grayscale hover:grayscale-0 transition-all" alt="Vibe">
+                    <div class="pt-4 font-script text-black text-xl text-center">Late Nights</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MICRO-NARRATIVE: THE VIBE CHECK (SOUNDTRACK) -->
+    <section class="bg-void border-t border-white/5 py-8 px-6">
+        <div class="max-w-4xl mx-auto glass-panel rounded-full px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <!-- Left: Visualizer -->
+            <div class="flex items-center gap-4">
+                <div class="flex items-end gap-1 h-8">
+                    <div class="bar animate-equalizer"></div>
+                    <div class="bar animate-equalizer"></div>
+                    <div class="bar animate-equalizer"></div>
+                    <div class="bar animate-equalizer"></div>
+                    <div class="bar animate-equalizer"></div>
+                </div>
+                <div>
+                    <span class="block text-neon-purple text-xs font-bold tracking-widest uppercase">Soundtrack</span>
+                    <span class="text-white font-body text-sm">Now Playing: Midnight in Pune</span>
+                </div>
+            </div>
+
+            <!-- Quote (Updated) -->
+            <p class="hidden md:block text-gray-400 text-xs italic">"No Top 40. Only Lo-Fi, Jazz, and deep conversations."</p>
+
+            <!-- Right: Action -->
+             <button class="flex items-center gap-2 text-white hover:text-green-400 transition-colors">
+                <i data-lucide="music" class="w-4 h-4"></i>
+                <span class="text-xs font-bold uppercase tracking-widest">Listen on Spotify</span>
+             </button>
+        </div>
+    </section>
+
+    <!-- V. FOOTER (UPDATED) -->
+    <footer class="bg-black text-white pt-20 pb-10 px-6 border-t border-white/5 relative overflow-hidden">
+        <div class="absolute inset-0 bg-noise opacity-10"></div>
+        <div class="max-w-6xl mx-auto text-center relative z-10">
+            <h2 class="font-headline text-5xl md:text-8xl mb-12">See you tonight?</h2>
+            
+            <div class="w-32 h-32 rounded-full border border-white/20 mx-auto flex items-center justify-center overflow-hidden hover:border-neon-purple transition-colors mb-16">
+                <!-- Stylized map placeholder -->
+                <div class="w-full h-full bg-gray-900 flex items-center justify-center relative">
+                    <div class="absolute inset-0 bg-[url('https://maps.googleapis.com/maps/api/staticmap?center=Pune&zoom=12&size=200x200&style=feature:all|element:all|saturation:-100|lightness:-70&key=YOUR_API_KEY')] opacity-50 bg-cover"></div>
+                    <i data-lucide="map-pin" class="text-neon-purple w-8 h-8 relative z-10"></i>
+                </div>
+            </div>
+
+            <!-- THE LOGISTICS COLUMNS -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 border-t border-white/10 pt-10 text-center md:text-left">
+                
+                <!-- Col 1: The Clock -->
+                <div class="flex flex-col items-center md:items-start">
+                    <i data-lucide="clock" class="text-neon-purple w-5 h-5 mb-3"></i>
+                    <h4 class="font-headline text-xl mb-2">The Clock</h4>
+                    <p class="text-gray-400 font-body text-xs uppercase tracking-widest">Mon - Sun</p>
+                    <p class="text-white font-body text-sm font-bold mt-1">4:00 PM - 1:00 AM</p>
+                    <span class="text-green-500 text-[10px] mt-2 bg-green-500/10 px-2 py-1 rounded">WE NEVER SLEEP</span>
+                </div>
+
+                <!-- Col 2: The Spot -->
+                <div class="flex flex-col items-center md:items-start">
+                    <i data-lucide="map" class="text-neon-amber w-5 h-5 mb-3"></i>
+                    <h4 class="font-headline text-xl mb-2">The Spot</h4>
+                    <p class="text-gray-400 font-body text-xs uppercase tracking-widest">Rooftop Level 4</p>
+                    <p class="text-white font-body text-sm mt-1">Opp. Maratha Mandir, Bavdhan</p>
+                    <span class="text-neon-amber text-[10px] mt-2 bg-neon-amber/10 px-2 py-1 rounded">LANDMARK: LOOK UP</span>
+                </div>
+
+                <!-- Col 3: The Rules -->
+                <div class="flex flex-col items-center md:items-start">
+                    <i data-lucide="heart" class="text-red-500 w-5 h-5 mb-3"></i>
+                    <h4 class="font-headline text-xl mb-2">The Rules</h4>
+                    <ul class="text-gray-400 font-body text-xs uppercase tracking-widest space-y-2">
+                        <li><span class="w-1 h-1 bg-white inline-block rounded-full mr-2"></span>Free WiFi</li>
+                        <li><span class="w-1 h-1 bg-white inline-block rounded-full mr-2"></span>Couples Friendly</li>
+                        <li><span class="w-1 h-1 bg-white inline-block rounded-full mr-2"></span>Pet Friendly</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="mt-16 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center text-white/20 text-xs font-body">
+                 <p>&copy; 2025 Jijai Cafe.</p>
+                 <p>Made with <span class="text-red-500">♥</span> in Pune</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL OVERLAY -->
+    <div id="modal-overlay" class="fixed inset-0 z-[100] bg-black/90 backdrop-blur-xl hidden opacity-0 transition-opacity duration-300 flex items-center justify-center p-4">
+        <div class="bg-void border border-white/10 max-w-lg w-full p-8 relative rounded-sm transform scale-95 transition-transform duration-300" id="modal-content">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-white hover:text-neon-purple"><i data-lucide="x"></i></button>
+            <div id="modal-body">
+                <!-- Content injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- 1. Initialize Icons ---
+        lucide.createIcons();
+
+        // --- 2. Flashlight Effect ---
+        const heroSection = document.getElementById('hero');
+        const dayLayer = document.getElementById('day-layer');
+        dayLayer.style.opacity = '1';
+
+        const updateFlashlight = (x, y) => {
+             dayLayer.style.setProperty('--x', `${x}px`);
+             dayLayer.style.setProperty('--y', `${y}px`);
+        };
+
+        heroSection.addEventListener('mousemove', (e) => {
+            const rect = heroSection.getBoundingClientRect();
+            updateFlashlight(e.clientX - rect.left, e.clientY - rect.top);
+        });
+
+        heroSection.addEventListener('touchmove', (e) => {
+            const rect = heroSection.getBoundingClientRect();
+            updateFlashlight(e.touches[0].clientX - rect.left, e.touches[0].clientY - rect.top);
+        });
+
+        // --- 3. Time Logic (Open Late) ---
+        const updateStatus = () => {
+            const hour = new Date().getHours();
+            const statusDot = document.getElementById('status-dot');
+            const statusText = document.getElementById('status-text');
+            const isLateNightOpen = (hour < 1); 
+            const isEveningOpen = (hour >= 17); 
+            
+            if (isLateNightOpen || isEveningOpen) {
+                statusDot.className = "w-2 h-2 rounded-full bg-green-500 animate-pulse";
+                statusText.innerText = "OPEN LATE";
+            } else {
+                statusDot.className = "w-2 h-2 rounded-full bg-red-500";
+                statusText.innerText = "CLOSED";
+            }
+        };
+        updateStatus();
+
+        // --- 4. Winter Protocol (Snow Engine + Glow) ---
+        let isSnowMode = false;
+        let snowInterval;
+        const snowContainer = document.getElementById('snow-container');
+        const winterGlow = document.getElementById('winter-glow'); // NEW
+        const weatherStatus = document.getElementById('weather-status');
+        const weatherIcon = document.querySelector('[data-lucide="snowflake"]');
+
+        const createSnowflake = () => {
+            const flake = document.createElement('div');
+            flake.classList.add('snowflake');
+            
+            // Random properties for natural feel
+            const size = Math.random() * 4 + 2; // 2px - 6px
+            const left = Math.random() * 100;
+            const duration = Math.random() * 10 + 10; // 10s - 20s (Slow fall)
+            const opacity = Math.random() * 0.5 + 0.4;
+            
+            flake.style.width = `${size}px`;
+            flake.style.height = `${size}px`;
+            flake.style.left = `${left}%`;
+            flake.style.top = `-10px`;
+            flake.style.opacity = opacity;
+            
+            // Apply animations
+            flake.style.animation = `fall ${duration}s linear forwards, sway ${duration/3}s ease-in-out infinite alternate`;
+
+            snowContainer.appendChild(flake);
+
+            // Cleanup
+            setTimeout(() => {
+                flake.remove();
+            }, duration * 1000);
+        };
+
+        const toggleSnow = () => {
+            isSnowMode = !isSnowMode;
+            
+            if (isSnowMode) {
+                // Activate Snow + Glow
+                snowContainer.classList.add('active');
+                winterGlow.classList.add('active'); // NEW: Activate Glow
+                weatherStatus.innerText = "Winter Mode Active";
+                weatherStatus.classList.add('text-neon-blue');
+                weatherIcon.classList.remove('text-gray-400');
+                weatherIcon.classList.add('text-neon-blue');
+                
+                // Spawn flakes
+                snowInterval = setInterval(createSnowflake, 200);
+            } else {
+                // Clear Skies
+                snowContainer.classList.remove('active');
+                winterGlow.classList.remove('active'); // NEW: Deactivate Glow
+                weatherStatus.innerText = "Clear Skies";
+                weatherStatus.classList.remove('text-neon-blue');
+                weatherIcon.classList.add('text-gray-400');
+                weatherIcon.classList.remove('text-neon-blue');
+                
+                clearInterval(snowInterval);
+                setTimeout(() => {
+                    snowContainer.innerHTML = ''; 
+                }, 1500); 
+            }
+        };
+
+        // --- 5. 3D Tilt Effect ---
+        const cards = document.querySelectorAll('.tilt-card');
+        cards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / centerY) * -10;
+                const rotateY = ((x - centerX) / centerX) * 10;
+                const content = card.querySelector('.glass-panel');
+                content.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.querySelector('.glass-panel').style.transform = `perspective(1000px) rotateX(0) rotateY(0)`;
+            });
+        });
+
+        // --- 6. Modal Logic ---
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modalContent = document.getElementById('modal-content');
+        const modalBody = document.getElementById('modal-body');
+
+        const contentMap = {
+            'reservation': `
+                <h3 class="font-headline text-3xl text-white mb-4">Reserve Your Spot</h3>
+                <p class="text-gray-400 mb-6">Friday nights get busy. Secure the corner table.</p>
+                <form onsubmit="event.preventDefault(); alert('Reservation simulation sent!'); closeModal();" class="space-y-4">
+                    <input type="text" placeholder="Name" class="w-full bg-white/5 border border-white/10 p-3 text-white focus:outline-none focus:border-neon-purple transition-colors">
+                    <input type="tel" placeholder="Phone" class="w-full bg-white/5 border border-white/10 p-3 text-white focus:outline-none focus:border-neon-purple transition-colors">
+                    <button class="w-full bg-neon-purple text-black font-bold uppercase tracking-widest p-4 hover:bg-white transition-colors">Confirm</button>
+                </form>
+            `,
+            'fuel': `
+                <h3 class="font-headline text-3xl text-white mb-2">Caffeine & Chaos</h3>
+                <p class="text-neon-purple font-script text-xl mb-4">The Dark Roast Collection</p>
+                <ul class="space-y-3 text-gray-300 font-body text-sm">
+                    <li class="flex justify-between border-b border-white/10 pb-2"><span>Vietnamese Cold Brew</span> <span>₹250</span></li>
+                    <li class="flex justify-between border-b border-white/10 pb-2"><span>Hazelnut Frappe</span> <span>₹280</span></li>
+                    <li class="flex justify-between border-b border-white/10 pb-2"><span>Espresso Tonic</span> <span>₹200</span></li>
+                </ul>
+            `,
+            'chill': `
+                <h3 class="font-headline text-3xl text-white mb-2">Midnight Sips</h3>
+                <p class="text-cyan-400 font-script text-xl mb-4">Zero Alcohol. 100% Vibe.</p>
+                <ul class="space-y-3 text-gray-300 font-body text-sm">
+                    <li class="flex justify-between border-b border-white/10 pb-2"><span>Blue Lagoon 2.0</span> <span>₹220</span></li>
+                    <li class="flex justify-between border-b border-white/10 pb-2"><span>Spicy Guava</span> <span>₹180</span></li>
+                </ul>
+            `,
+            'crunch': `
+                <h3 class="font-headline text-3xl text-white mb-2">The Munchies</h3>
+                <p class="text-red-500 font-script text-xl mb-4">Late Night Fuel.</p>
+                <ul class="space-y-3 text-gray-300 font-body text-sm">
+                    <li class="flex justify-between border-b border-white/10 pb-2"><span>Cheese Peri Peri Fries</span> <span>₹190</span></li>
+                    <li class="flex justify-between border-b border-white/10 pb-2"><span>Butter Maggi (Double)</span> <span>₹120</span></li>
+                </ul>
+            `
+        };
+
+        const openModal = (type) => {
+            modalBody.innerHTML = contentMap[type];
+            modalOverlay.classList.remove('hidden');
+            setTimeout(() => {
+                modalOverlay.classList.remove('opacity-0');
+                modalContent.classList.remove('scale-95');
+                modalContent.classList.add('scale-100');
+            }, 10);
+        };
+
+        const closeModal = () => {
+            modalOverlay.classList.add('opacity-0');
+            modalContent.classList.remove('scale-100');
+            modalContent.classList.add('scale-95');
+            setTimeout(() => {
+                modalOverlay.classList.add('hidden');
+            }, 300);
+        };
+        modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) closeModal(); });
+
+        // --- 7. Ambient Glow Logic (Intersection Observer) ---
+        const observerOptions = {
+            root: document.getElementById('scroll-container'),
+            threshold: 0.5
+        };
+
+        const glowElement = document.getElementById('signature-glow');
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const color = entry.target.getAttribute('data-color');
+                    glowElement.className = `absolute inset-0 opacity-40 transition-colors duration-1000 pointer-events-none blur-[100px] ${color}`;
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.drop-item').forEach(item => {
+            observer.observe(item);
+        });
+    </script>
+</body>
+</html>
